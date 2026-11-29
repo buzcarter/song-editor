@@ -58,8 +58,8 @@ declare namespace UgsEditorPlus {
     singleColumn: boolean;
   }
 
-  /** The toolbar's items, for `mount()`'s `toolbar` option */
-  type ToolbarItem = 'edit' | 'appearance' | 'transpose' | 'options' | 'help';
+  /** The toolbar's items, for `mount()`'s `toolbar` option; `logo` is the "Uke Geeks Song-a-Matic" title at its right */
+  type ToolbarItem = 'edit' | 'appearance' | 'transpose' | 'options' | 'help' | 'logo';
 
   /**
    * The host's save callback: takes the ChordPro text and returns the message to show next to
@@ -117,8 +117,9 @@ declare namespace UgsEditorPlus {
     imgUrl?: string;
     /**
      * Which toolbar items to show: `{ options: false }` leaves out the Options button, for a
-     * host that offers those settings itself (and passes them with `setOptions()`). Items
-     * not named are shown.
+     * host that offers those settings itself (and passes them with `setOptions()`);
+     * `{ logo: false }` leaves out the "Uke Geeks Song-a-Matic" title at its right. Items
+     * not named are shown. The menus that are left open under their own buttons.
      */
     toolbar?: Partial<Record<ToolbarItem, boolean>>;
   }

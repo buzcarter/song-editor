@@ -32,7 +32,8 @@
 		border-color: rgba(0, 0, 0, 0);
 		border-bottom-color: #000;
 		border-width: 20px;
-		left: 50%;
+		// --ugsEditor-arrowX: set by topMenus.ts to point at the box's toolbar button
+		left: var(--ugsEditor-arrowX, 50%);
 		margin-left: -20px;
 	}
 
@@ -40,7 +41,7 @@
 		border-color: rgba(255, 255, 255, 0);
 		border-bottom-color: #ffffff;
 		border-width: 23px;
-		left: 50%;
+		left: var(--ugsEditor-arrowX, 50%);
 		margin-left: -23px;
 	}
 }
