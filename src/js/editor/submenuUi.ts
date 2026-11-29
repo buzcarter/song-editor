@@ -6,6 +6,8 @@ declare namespace UgsEditorPlus {
 		reset(dlg: HTMLElement): void;
 		/** The Transpose label back to "Original key" */
 		resetTransposeLabel(): void;
+		/** The menus show these options' values (the ones named; others stay as they are) */
+		sync(options: Partial<Options>): void;
 	}
 }
 interface UgsEditorPlus {
@@ -118,7 +120,7 @@ ugsEditorPlus.submenuUi = (function(){
 		return String(value).replace(/["\\]/g, '\\$&');
 	};
 
-	const syncOptions = function(options: UgsEditorPlus.Options) {
+	const syncOptions = function(options: Partial<UgsEditorPlus.Options>) {
 		let item: Element | null, id: string;
 		const map = [{
 				action: 'zoomFonts',
@@ -145,7 +147,7 @@ ugsEditorPlus.submenuUi = (function(){
 
 		for (let i = map.length - 1; i >= 0; i--) {
 			const entry = map[i];
-			if (!entry) {
+			if (!entry || entry.value === undefined) {
 				continue;
 			}
 			item = ugsEditorPlus.dom.one('[data-action="' + entry.action + '"] a[href="#' + cssString(entry.value) + '"]');
@@ -312,6 +314,15 @@ ugsEditorPlus.submenuUi = (function(){
 
 	_public.resetTransposeLabel = function(){
 		ugsEditorPlus.dom.find('span', HTMLElement, getLabel('transposePicker')).textContent = 'Original key';
+	};
+
+	/**
+	 * The menus show these options' values (`songAmatic.setOptions()`)
+	 * @method sync
+	 * @param options {Partial<Options>} only the named ones change
+	 */
+	_public.sync = function(options) {
+		syncOptions(options);
 	};
 
 	// ---------------------------------------

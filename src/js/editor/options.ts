@@ -148,5 +148,15 @@ ugsEditorPlus.options = {
 	 * @type mixed
 	 * @default see UkeGeeks.settings
 	 */
-	commonChords: []
+	commonChords: [],
+
+	/**
+	 * If true the song shows in one column, ignoring its {columns} and {column_break}
+	 * @example
+	 *  Allowed values: true, false
+	 * @property singleColumn
+	 * @type Boolean
+	 * @default false
+	 */
+	singleColumn: false
 };

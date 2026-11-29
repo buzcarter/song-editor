@@ -2,6 +2,8 @@ declare namespace UgsEditorPlus {
 	interface OptionsDlg {
 		/** Wires the Other Options dialog's checkboxes and fields; makes the dialogs draggable */
 		init(): void;
+		/** The checkboxes and the chord list show these options' values (the ones named) */
+		sync(options: Partial<Options>): void;
 	}
 }
 interface UgsEditorPlus {
@@ -79,6 +81,30 @@ ugsEditorPlus.optionsDlg = (function() {
 		ugsEditorPlus.dom.all('.ugsEditor-overlay').forEach(function(dlg) {
 			ugsEditorPlus.dom.draggable(dlg, '.ugsEditor-overlayHeader, hgroup');
 		});
+	};
+
+	/**
+	 * The checkboxes and the chord list show these options' values (`songAmatic.setOptions()`)
+	 * @method sync
+	 * @public
+	 * @param options {Partial<Options>} only the named ones change
+	 */
+	_public.sync = function(options) {
+		const dom = ugsEditorPlus.dom;
+		if (options.hideChordEnclosures !== undefined) {
+			dom.byId('chkEnclosures', HTMLInputElement).checked = options.hideChordEnclosures;
+		}
+		if (options.ignoreCommonChords !== undefined) {
+			dom.byId('chkIgnoreCommon', HTMLInputElement).checked = options.ignoreCommonChords;
+		}
+		const sortAlpha = document.getElementById('chkSortAlpha');
+		if (options.sortAlphabetical !== undefined && sortAlpha instanceof HTMLInputElement) {
+			sortAlpha.checked = options.sortAlphabetical;
+		}
+		if (options.commonChords !== undefined) {
+			const list = options.commonChords;
+			dom.byId('commonChordList', HTMLInputElement).value = (typeof list === 'string') ? list : list.join(', ');
+		}
 	};
 
 	const triggerNotify = function<A extends keyof UgsEditorPlus.OptionValues>(action: A, value: UgsEditorPlus.OptionValues[A]) {

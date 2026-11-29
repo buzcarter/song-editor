@@ -7,6 +7,7 @@
  *     save: async (text) => 'Saved.', // optional; without it there's no Save button
  *     onChange: (text) => {},          // optional: the song's text changed
  *     editMenu: [{ label: 'Edit Song', onSelect: () => {} }], // optional: the Edit button's own menu
+ *     toolbar: { options: false },     // optional: leave out toolbar items
  *     aceUrl: '/js/ace/',              // optional
  *     imgUrl: '/img/editor/',          // optional
  *     fontSize: 14,                    // ...and any other ugsEditorPlus.options
@@ -16,6 +17,7 @@
  *   editor.setSong(text); // the host's own editor changed the song
  *   editor.setEditMenu(items); // new items (a changed label or check mark)
  *   editor.openChordBuilder();
+ *   editor.setOptions({ fontSize: 14 }); // as if picked from the menus
  *
  * The editor finds its elements by id, so a page holds one editor.
  *
@@ -38,6 +40,30 @@
     return folder;
   };
 
+  /** The toolbar's items by `toolbar` option name: each is an <li> with this class */
+  const TOOLBAR_ITEMS: Record<UgsEditorPlus.ToolbarItem, string> = {
+    edit: 'ugsEditor-navEdit',
+    appearance: 'ugsEditor-navLayout',
+    transpose: 'ugsEditor-navInstruments',
+    options: 'ugsEditor-navOptions',
+    help: 'ugsEditor-showDlgBtn',
+  };
+
+  /**
+   * Leaves out the toolbar items `toolbar` turns off (`{ options: false }`). Their menus and
+   * dialogs stay in the page, unreachable, so the editor's own code still finds them.
+   */
+  const hideToolbarItems = (container: HTMLElement, toolbar?: UgsEditorPlus.MountOptions['toolbar']) => {
+    if (!toolbar) {
+      return;
+    }
+    (Object.keys(TOOLBAR_ITEMS) as UgsEditorPlus.ToolbarItem[]).forEach((name) => {
+      if (toolbar[name] === false) {
+        container.querySelector('#ugsAppToolbar > ul > li.' + TOOLBAR_ITEMS[name])?.remove();
+      }
+    });
+  };
+
   /**
    * @method mount
    * @param container {HTMLElement} an empty element; the editor's markup is written into it
@@ -51,10 +77,11 @@
    * @param [options.editMenu] {Array} `{ label, onSelect, checked }` items: the toolbar's Edit button shows them
    *   in a drop-down menu instead of the Edit Song box (which then stays closed). For a host page that edits
    *   the song its own way and passes the text back with `setSong()`
+   * @param [options.toolbar] {Object} `{ options: false }` leaves the Options button out (also edit, appearance, transpose, help)
    * @return {Object} `{ getSong(), setSong(), save(), setEditMenu(), openChordBuilder() }`
    */
   ugsEditorPlus.songAmatic.mount = (container: HTMLElement, options?: UgsEditorPlus.MountOptions) => {
-    const { song = '', save, onChange, editMenu, imgUrl, ...editorOptions } = options || {};
+    const { song = '', save, onChange, editMenu, imgUrl, toolbar, ...editorOptions } = options || {};
     const canSave = typeof save === 'function';
     const hasEditMenu = Array.isArray(editMenu) && editMenu.length > 0;
     if (hasEditMenu) {
@@ -68,6 +95,7 @@
       body: song,
     });
     document.body.classList.add('editableSongPage', 'pageWidth_screen');
+    hideToolbarItems(container, toolbar);
 
     ugsEditorPlus.songAmatic.init(editorOptions);
     // (after init(): the menu's box goes inside the editor's element)
@@ -90,6 +118,8 @@
       openChordBuilder: ugsEditorPlus.chordBuilder.open,
       /** @return {Promise<boolean>} saves as the Save button does; true when it saved */
       save: ugsEditorPlus.updateSong.save,
+      /** Changes options while the song shows, as the menus and Options dialog do: `{ fontSize: 14 }` */
+      setOptions: ugsEditorPlus.songAmatic.setOptions,
     };
   };
 })();

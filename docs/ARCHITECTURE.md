@@ -77,7 +77,7 @@ Each source file starts with its own interface, then `interface UgsEditorPlus { 
 | `chordBuilder` (`editor.chordBuilder.ts`) | The editor's side of the Chord Builder: opens its dialog from its button in the Edit Song box (or the host's `openChordBuilder()`), and is its host (the song is the Edit Song box). The only file that knows both. |
 | `markup` (`src/markup.ts`) | The editor's HTML. The same file is `dist/markup.js` for Node. |
 | `songAmatic` | `init()`: starts every part in order. |
-| `mount` (`src/js/mount.ts`) | `songAmatic.mount()`: writes the HTML, calls `init()`, and returns the host's handle: `getSong()`, `setSong()`, `save()`, `setEditMenu()`, `openChordBuilder()`. |
+| `mount` (`src/js/mount.ts`) | `songAmatic.mount()`: writes the HTML, calls `init()`, and returns the host's handle: `getSong()`, `setSong()`, `save()`, `setEditMenu()`, `openChordBuilder()`, `setOptions()` (through `songAmatic.setOptions()`, which applies, then syncs the menus and Options dialog). Its `toolbar` option removes toolbar items. |
 
 `ugsChordBuilder` is the Chord Builder, in the `chordBuilder*.ts` files: see [The Chord Builder](#the-chord-builder). `libs/lazyload.js` loads Ace.
 

@@ -70,6 +70,22 @@ ugsEditorPlus.songAmatic = (function() {
 		return Object.assign(ugsEditorPlus.options, opts, (options && typeof options === "object") ? options : {});
 	};
 
+	/**
+	 * Changes options on a running editor: applies them as the menus and Options dialog
+	 * would, redraws once, and shows the new values in the menus and checkboxes.
+	 * @method setOptions
+	 * @param options {Partial<Options>} only the named ones change
+	 */
+	_public.setOptions = function(options) {
+		if (!options || typeof options !== 'object') {
+			return;
+		}
+		Object.assign(ugsEditorPlus.options, options);
+		ugsEditorPlus.actions.apply(options);
+		ugsEditorPlus.submenuUi.sync(options);
+		ugsEditorPlus.optionsDlg.sync(options);
+	};
+
 	// ---------------------------------------
 	// return public interface "JSON handle"
 	// ---------------------------------------

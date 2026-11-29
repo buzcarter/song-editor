@@ -51,7 +51,15 @@ declare namespace UgsEditorPlus {
     ignoreCommonChords: boolean;
     /** Chords left out when `ignoreCommonChords` is on: `['A', 'G']` or `'A, G'`. */
     commonChords: string | string[];
+    /**
+     * Show a song in one column, ignoring its `{columns}` and `{column_break}`: for a narrow
+     * window or screen. Default `false`.
+     */
+    singleColumn: boolean;
   }
+
+  /** The toolbar's items, for `mount()`'s `toolbar` option */
+  type ToolbarItem = 'edit' | 'appearance' | 'transpose' | 'options' | 'help';
 
   /**
    * The host's save callback: takes the ChordPro text and returns the message to show next to
@@ -107,6 +115,12 @@ declare namespace UgsEditorPlus {
     editMenu?: EditMenuItem[];
     /** Folder holding the editor images. Default "../img/editor/" from the bundle's folder. */
     imgUrl?: string;
+    /**
+     * Which toolbar items to show: `{ options: false }` leaves out the Options button, for a
+     * host that offers those settings itself (and passes them with `setOptions()`). Items
+     * not named are shown.
+     */
+    toolbar?: Partial<Record<ToolbarItem, boolean>>;
   }
 
   /** What `mount()` returns */
@@ -134,6 +148,12 @@ declare namespace UgsEditorPlus {
      * when it saved; false when `save` rejected, or `mount()` got no `save`.
      */
     save(): Promise<boolean>;
+    /**
+     * Changes options while the song is showing, as the menus and the Options dialog do:
+     * `setOptions({ fontSize: 14, singleColumn: true })`. The songsheet redraws once, and
+     * the menus and checkboxes show the new values. Options not named stay as they are.
+     */
+    setOptions(options: Partial<Options>): void;
   }
 
   /** Starts the editor: `mount()` for new pages, `init()` for pages that already have its markup */
@@ -142,6 +162,8 @@ declare namespace UgsEditorPlus {
     init(options?: Partial<Options>): void;
     /** Writes the editor into `container` (an empty element) and renders the song. */
     mount(container: HTMLElement, options?: MountOptions): Editor;
+    /** Changes options on a running editor (what `mount()`'s `editor.setOptions()` calls). */
+    setOptions(options: Partial<Options>): void;
   }
 
   /** The Save button: what it calls (`mount()` sets this up from its `save` option) */

@@ -13,6 +13,8 @@ declare namespace UgsEditorPlus {
 		init(): void;
 		/** Redraws the song from the Edit Song box; `isDoBackup` makes it the new "original" for transposing */
 		run(isDoBackup?: boolean, isLive?: boolean): void;
+		/** Applies the named options (`songAmatic.setOptions()`), redrawing the song once if any needs it */
+		apply(options: Partial<Options>): void;
 	}
 	/**
 	 * The settings an "ugs:option" event can change, and each one's value. Menus send the
@@ -32,6 +34,7 @@ declare namespace UgsEditorPlus {
 		hideCommonChords: boolean;
 		sortAlphabetical: boolean;
 		setCommonChords: string | string[];
+		singleColumn: boolean;
 	}
 	/** An "ugs:option" event's detail: a menu or the Options dialog changed a setting */
 	type OptionChange = { [A in keyof OptionValues]: { action: A; value: OptionValues[A] } }[keyof OptionValues];
@@ -126,6 +129,19 @@ ugsEditorPlus.actions = (function() {
 	 *   and its value (a string from a menu, a boolean from a checkbox)
 	 */
 	const doAction = function(change: UgsEditorPlus.OptionChange) {
+		if (applyAction(change)) {
+			_public.run();
+		}
+	};
+
+	/**
+	 * Does one Action; returns true when the song must be redrawn (Scriptasaurus rerun) for it.
+	 * @method applyAction
+	 * @private
+	 * @param change {OptionChange}
+	 * @return {Boolean}
+	 */
+	const applyAction = function(change: UgsEditorPlus.OptionChange): boolean {
 		// actions that modify song's HTML or reference diagrams require rerunning Scriptasaurus
 		let runRequired = false;
 		// (for the log below: events come from the page, so an unknown action can still arrive)
@@ -174,6 +190,9 @@ ugsEditorPlus.actions = (function() {
 				setCommonChordsList(change.value);
 				runRequired = ukeGeeks.settings.opts.ignoreCommonChords;
 				break;
+			case 'singleColumn':
+				setSingleColumn(change.value);
+				break;
 			case 'update':
 				doUpdate();
 				break;
@@ -181,6 +200,36 @@ ugsEditorPlus.actions = (function() {
 				console.log('Unrecognized ' + action + ' > ' + value);
 		}
 
+		return runRequired;
+	};
+
+	/**
+	 * Applies the named options, each as its menu or checkbox would, then redraws once if
+	 * any of them needs it. `ugsEditorPlus.options` already has the new values.
+	 * @method apply
+	 * @public
+	 * @param options {Partial<Options>}
+	 */
+	_public.apply = function(options: Partial<UgsEditorPlus.Options>) {
+		const changes: UgsEditorPlus.OptionChange[] = [];
+		if (options.fontSize !== undefined) changes.push({ action: 'zoomFonts', value: String(options.fontSize) });
+		if (options.diagramSize !== undefined) changes.push({ action: 'zoomDiagrams', value: String(options.diagramSize) });
+		if (options.diagramPosition !== undefined) changes.push({ action: 'layout', value: options.diagramPosition });
+		if (options.paper !== undefined) changes.push({ action: 'paper', value: options.paper });
+		if (options.theme !== undefined) changes.push({ action: 'colors', value: options.theme });
+		if (options.tuning !== undefined) changes.push({ action: 'tuning', value: options.tuning });
+		if (options.lyricStyle !== undefined) changes.push({ action: 'placement', value: options.lyricStyle });
+		if (options.hideChordEnclosures !== undefined) changes.push({ action: 'showEnclosures', value: !options.hideChordEnclosures });
+		if (options.sortAlphabetical !== undefined) changes.push({ action: 'sortAlphabetical', value: options.sortAlphabetical });
+		// the list before the switch, so turning it on uses the new list
+		if (options.commonChords !== undefined) changes.push({ action: 'setCommonChords', value: options.commonChords });
+		if (options.ignoreCommonChords !== undefined) changes.push({ action: 'hideCommonChords', value: options.ignoreCommonChords });
+		if (options.singleColumn !== undefined) changes.push({ action: 'singleColumn', value: options.singleColumn });
+
+		let runRequired = false;
+		for (const change of changes) {
+			runRequired = applyAction(change) || runRequired;
+		}
 		if (runRequired) {
 			_public.run();
 		}
@@ -201,6 +250,7 @@ ugsEditorPlus.actions = (function() {
 		setIgnoreCommon(options.ignoreCommonChords);
 		setCommonChordsList(options.commonChords);
 		setSortAlphabetical(options.sortAlphabetical);
+		setSingleColumn(options.singleColumn);
 	};
 
 	/**
@@ -584,6 +634,16 @@ ugsEditorPlus.actions = (function() {
 	 */
 	const setSortAlphabetical = function(isAlphabetical: boolean) {
 		ukeGeeks.settings.opts.sortAlphabetical = isAlphabetical;
+	};
+
+	/**
+	 * One column, or the song's own {columns}: a class on the song's <article>; the CSS does the rest
+	 * @method setSingleColumn
+	 * @private
+	 * @param isSingle {bool}
+	 */
+	const setSingleColumn = function(isSingle: boolean) {
+		_ele.songContainer.classList.toggle('ugsEditor-singleColumn', !!isSingle);
 	};
 
 	/**

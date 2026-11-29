@@ -494,3 +494,77 @@ test('setSong(): the Reformat offer, once declined, is not shown again', () => {
   assert.equal(offered(), true, 'the Update button still offers it');
   assert.deepEqual(errors, []);
 });
+
+test('mount(): toolbar: { options: false } leaves the Options button out', () => {
+  const { window, document, errors } = loadEditorPage({ body: '<div id="editor"></div>' });
+  window.ugsEditorPlus.songAmatic.mount(document.getElementById('editor'), {
+    song: SAMPLE_SONG,
+    toolbar: { options: false, appearance: true },
+  });
+  const items = [...document.querySelectorAll('#ugsAppToolbar > ul > li')].map((li) => li.className);
+  assert.equal(items.some((c) => c.includes('ugsEditor-navOptions')), false, 'no Options button');
+  assert.equal(items.length, 4, 'Edit, Appearance, Transpose and ? stay');
+  assert.ok(document.getElementById('optionsDlg'), 'its dialog stays, so the editor still finds it');
+  assert.deepEqual(errors, []);
+});
+
+test('mount(): no toolbar option shows every item', () => {
+  const { window, document } = loadEditorPage({ body: '<div id="editor"></div>' });
+  window.ugsEditorPlus.songAmatic.mount(document.getElementById('editor'), { song: SAMPLE_SONG });
+  assert.equal(document.querySelectorAll('#ugsAppToolbar > ul > li').length, 5);
+});
+
+test('setOptions() applies options, redraws once and shows them in the menus and checkboxes', () => {
+  const { window, document, errors } = loadEditorPage({ body: '<div id="editor"></div>' });
+  const editor = window.ugsEditorPlus.songAmatic.mount(document.getElementById('editor'), { song: SAMPLE_SONG });
+  const scriptasaurus = window.ukeGeeks.scriptasaurus;
+  const realRun = scriptasaurus.run;
+  let runs = 0;
+  scriptasaurus.run = (...args) => {
+    runs += 1;
+    return realRun.apply(scriptasaurus, args);
+  };
+
+  editor.setOptions({
+    fontSize: 14,
+    hideChordEnclosures: true,
+    sortAlphabetical: true,
+    ignoreCommonChords: true,
+    commonChords: 'C, F',
+  });
+
+  assert.equal(runs, 1, 'one redraw for all of them');
+  assert.equal(document.getElementById('scalablePrintArea').style.fontSize, '14pt');
+  const checkedFont = document.querySelector('#fontSizePicker li.ugsEditor-checked a');
+  assert.equal(checkedFont.getAttribute('href'), '#14', 'the font size menu shows 14');
+  assert.equal(document.getElementById('chkEnclosures').checked, true);
+  assert.equal(document.getElementById('chkIgnoreCommon').checked, true);
+  assert.equal(document.getElementById('commonChordList').value, 'C, F');
+  assert.equal(window.ukeGeeks.settings.opts.retainBrackets, false);
+  assert.equal(window.ukeGeeks.settings.opts.sortAlphabetical, true);
+  assert.deepEqual([...window.ukeGeeks.settings.commonChords], ['C', 'F']);
+  assert.equal(window.ugsEditorPlus.options.fontSize, 14, 'options keep the new values');
+
+  runs = 0;
+  editor.setOptions({ fontSize: 10 });
+  assert.equal(runs, 0, 'a font size needs no redraw');
+  assert.equal(document.getElementById('chkEnclosures').checked, true, 'options not named stay');
+  assert.deepEqual(errors, []);
+});
+
+test('singleColumn: one column whatever the song says, from mount() or setOptions()', () => {
+  const twoColumns = SAMPLE_SONG + '{column_break}\n[G]Second [C]column\n';
+  const { window, document, errors } = loadEditorPage({ body: '<div id="editor"></div>' });
+  const editor = window.ugsEditorPlus.songAmatic.mount(document.getElementById('editor'), {
+    song: twoColumns,
+    singleColumn: true,
+  });
+  const article = document.getElementById('ukeSongContainer');
+  assert.ok(document.querySelector('.ugsWrap .ugsColumn'), 'the song still has its columns');
+  assert.equal(article.classList.contains('ugsEditor-singleColumn'), true);
+  editor.setOptions({ singleColumn: false });
+  assert.equal(article.classList.contains('ugsEditor-singleColumn'), false);
+  editor.setOptions({ singleColumn: true });
+  assert.equal(article.classList.contains('ugsEditor-singleColumn'), true);
+  assert.deepEqual(errors, []);
+});

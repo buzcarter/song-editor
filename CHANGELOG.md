@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 (2026-11)
+
+Adds hooks for hosts with settings of their own, like UkeGeeks Studio's Preferences. Pages that don't use them see no change.
+
+### Added
+
+- **`editor.setOptions(options)`** (UGS-0053): changes options while the song shows, as the menus and the Options dialog do. The songsheet redraws once, and the menus and checkboxes show the new values; options not named stay as they are.
+- **`singleColumn` option** (UGS-0053): a song shows in one column, whatever its `{column_break}`s say, on screen and in print. Default `false`. Set it with `mount()` or `setOptions()`.
+- **`mount()`'s `toolbar` option** (UGS-0053): `{ options: false }` leaves the Options button out (also `edit`, `appearance`, `transpose`, `help`). Its dialog stays in the page, so the editor's own code still finds it.
 
 ### Fixed
 
