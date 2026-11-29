@@ -36,4 +36,12 @@ ugsEditorPlus.dom.postJson('/ajax', { a: 1 }).then((data) => data.Message);
 // @ts-expect-error not an option
 ugsEditorPlus.songAmatic.mount(document.body, { tuning: 'banjo' });
 
+// a host with its own settings: no Options button, options changed as they change
+ugsEditorPlus.songAmatic.mount(document.body, { toolbar: { options: false }, singleColumn: true });
+editor.setOptions({ hideChordEnclosures: true, singleColumn: false, commonChords: 'C, F' });
+// @ts-expect-error not a toolbar item
+ugsEditorPlus.songAmatic.mount(document.body, { toolbar: { chords: false } });
+// @ts-expect-error not an option
+editor.setOptions({ columns: 1 });
+
 export { html, saved, theme };
