@@ -40,13 +40,14 @@
     return folder;
   };
 
-  /** The toolbar's items by `toolbar` option name: each is an <li> with this class */
+  /** The toolbar's items by `toolbar` option name: the buttons' <li>s, and the logo */
   const TOOLBAR_ITEMS: Record<UgsEditorPlus.ToolbarItem, string> = {
-    edit: 'ugsEditor-navEdit',
-    appearance: 'ugsEditor-navLayout',
-    transpose: 'ugsEditor-navInstruments',
-    options: 'ugsEditor-navOptions',
-    help: 'ugsEditor-showDlgBtn',
+    edit: '#ugsAppToolbar > ul > li.ugsEditor-navEdit',
+    appearance: '#ugsAppToolbar > ul > li.ugsEditor-navLayout',
+    transpose: '#ugsAppToolbar > ul > li.ugsEditor-navInstruments',
+    options: '#ugsAppToolbar > ul > li.ugsEditor-navOptions',
+    help: '#ugsAppToolbar > ul > li.ugsEditor-showDlgBtn',
+    logo: '#ugsAppToolbar > .ugsLogo',
   };
 
   /**
@@ -59,7 +60,7 @@
     }
     (Object.keys(TOOLBAR_ITEMS) as UgsEditorPlus.ToolbarItem[]).forEach((name) => {
       if (toolbar[name] === false) {
-        container.querySelector('#ugsAppToolbar > ul > li.' + TOOLBAR_ITEMS[name])?.remove();
+        container.querySelector(TOOLBAR_ITEMS[name])?.remove();
       }
     });
   };
@@ -77,7 +78,8 @@
    * @param [options.editMenu] {Array} `{ label, onSelect, checked }` items: the toolbar's Edit button shows them
    *   in a drop-down menu instead of the Edit Song box (which then stays closed). For a host page that edits
    *   the song its own way and passes the text back with `setSong()`
-   * @param [options.toolbar] {Object} `{ options: false }` leaves the Options button out (also edit, appearance, transpose, help)
+   * @param [options.toolbar] {Object} `{ options: false }` leaves the Options button out (also edit, appearance, transpose,
+   *   help, and logo: the title at the toolbar's right)
    * @return {Object} `{ getSong(), setSong(), save(), setEditMenu(), openChordBuilder() }`
    */
   ugsEditorPlus.songAmatic.mount = (container: HTMLElement, options?: UgsEditorPlus.MountOptions) => {

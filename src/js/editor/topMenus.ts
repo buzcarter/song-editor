@@ -219,6 +219,32 @@ ugsEditorPlus.topMenus = (function() {
 	 * @param e {event}
 	 * @return {bool} false to kill event bubbling
 	 */
+	/**
+	 * Puts a menu box (an arrow box) under the toolbar button that opened it, inside the
+	 * window, with its arrow pointing at the button: so it lines up whichever toolbar items
+	 * a host left out (mount()'s `toolbar`) and however wide the buttons are. The CSS's
+	 * fixed `left`s are only what shows before this runs.
+	 * @method _placeUnder
+	 * @private
+	 * @param dlg {HTMLElement} the box, showing (or fading out: then nothing changes)
+	 * @param button {HTMLElement}
+	 */
+	const _placeUnder = function(dlg: HTMLElement, button: HTMLElement) {
+		const width = dlg.offsetWidth;
+		if (!width) {
+			return;
+		}
+		// the window's edge, and the arrow (23px wide each side) kept clear of the box's round corners
+		const margin = 8, arrowInset = 34;
+		const pageWidth = document.documentElement.clientWidth || window.innerWidth;
+		const b = button.getBoundingClientRect();
+		const center = b.left + b.width / 2;
+		const left = Math.max(margin, Math.min(center - width / 2, pageWidth - width - margin));
+		const arrowX = Math.max(arrowInset, Math.min(center - left, width - arrowInset));
+		dlg.style.left = Math.round(left) + 'px';
+		dlg.style.setProperty('--ugsEditor-arrowX', Math.round(arrowX) + 'px');
+	};
+
 	const _onShowOptionsClick = function(this: HTMLElement, e: Event) {
 		const dom = ugsEditorPlus.dom;
 		const dlg = dom.byId(this.dataset.target || (this.getAttribute('href') || '').replace(/^#/, ''), HTMLElement);
@@ -231,6 +257,7 @@ ugsEditorPlus.topMenus = (function() {
 
 		dom.all('dd', dlg).forEach(dom.hide);
 		dom.fadeToggle(dlg);
+		_placeUnder(dlg, this);
 
 		ugsEditorPlus.submenuUi.reset(dlg);
 

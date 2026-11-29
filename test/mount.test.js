@@ -568,3 +568,56 @@ test('singleColumn: one column whatever the song says, from mount() or setOption
   assert.equal(article.classList.contains('ugsEditor-singleColumn'), true);
   assert.deepEqual(errors, []);
 });
+
+test('mount(): toolbar: { logo: false } leaves out the Song-a-Matic title', () => {
+  const { window, document, errors } = loadEditorPage({ body: '<div id="editor"></div>' });
+  window.ugsEditorPlus.songAmatic.mount(document.getElementById('editor'), {
+    song: SAMPLE_SONG,
+    toolbar: { logo: false },
+  });
+  assert.equal(document.querySelector('#ugsAppToolbar .ugsLogo'), null);
+  assert.equal(document.querySelectorAll('#ugsAppToolbar > ul > li').length, 5, 'the buttons stay');
+  assert.deepEqual(errors, []);
+});
+
+/**
+ * Opens a toolbar menu in jsdom, which lays nothing out: the button sits at buttonLeft
+ * (80px wide), the box is 310px wide and the window 1000px.
+ */
+function openMenu(document, window, itemClass, buttonLeft) {
+  Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 1000 });
+  for (const box of document.querySelectorAll('.ugsEditor-arrowBox')) {
+    Object.defineProperty(box, 'offsetWidth', { configurable: true, get: () => (box.style.display === 'none' ? 0 : 310) });
+  }
+  const button = document.querySelector(`#ugsAppToolbar li.${itemClass} > button`);
+  button.getBoundingClientRect = () => ({ left: buttonLeft, width: 80, top: 0, height: 40, right: buttonLeft + 80, bottom: 40 });
+  button.click();
+  return document.getElementById(button.dataset.target);
+}
+
+test('a toolbar menu opens under its button, with its arrow on it', () => {
+  const { window, document, errors } = loadEditorPage({ body: '<div id="editor"></div>' });
+  window.ugsEditorPlus.songAmatic.mount(document.getElementById('editor'), {
+    song: SAMPLE_SONG,
+    toolbar: { appearance: false, options: false },
+  });
+  // with Appearance and Options gone, ? moves left: here to 200-280px (center 240)
+  const help = openMenu(document, window, 'ugsEditor-showDlgBtn', 200);
+  assert.equal(help.style.left, '85px', 'centered under the button: 240 - 310 / 2');
+  assert.equal(help.style.getPropertyValue('--ugsEditor-arrowX'), '155px');
+  assert.deepEqual(errors, []);
+});
+
+test('a toolbar menu stays inside the window; its arrow still points at the button', () => {
+  const { window, document } = loadEditorPage({ body: '<div id="editor"></div>' });
+  window.ugsEditorPlus.songAmatic.mount(document.getElementById('editor'), { song: SAMPLE_SONG });
+  // a button at the left edge: the box can't go left of 8px
+  const layout = openMenu(document, window, 'ugsEditor-navLayout', 10);
+  assert.equal(layout.style.left, '8px');
+  assert.equal(layout.style.getPropertyValue('--ugsEditor-arrowX'), '42px', 'button center 50 - box left 8');
+  // and at the right edge: the box ends 8px from the window's edge, the arrow clear of its corner
+  layout.style.display = 'none';
+  const help = openMenu(document, window, 'ugsEditor-showDlgBtn', 950);
+  assert.equal(help.style.left, `${1000 - 310 - 8}px`);
+  assert.equal(help.style.getPropertyValue('--ugsEditor-arrowX'), `${310 - 34}px`);
+});

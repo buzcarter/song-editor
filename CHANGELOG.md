@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 (2026-11)
+
+### Added
+
+- **`toolbar: { logo: false }`** (UGS-0054): leaves out the "Uke Geeks Song-a-Matic" title at the toolbar's right, for a host with its own name on the window.
+
+### Fixed
+
+- **Toolbar menus open under their buttons** (UGS-0054). The Appearance, Transpose, Options and ? menus had fixed positions, so with a toolbar item left out (2.1.0's `toolbar` option) the menus after it pointed at nothing. Opening a menu now puts it under its button, inside the window, with its arrow on the button. On a full toolbar the menus sit slightly differently from before, centered on their buttons. The unused `.hasSongbookLink` positions are gone.
+
 ## 2.1.0 (2026-11)
 
 Adds hooks for hosts with settings of their own, like UkeGeeks Studio's Preferences. Pages that don't use them see no change.

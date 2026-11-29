@@ -194,13 +194,14 @@ html .ugsEditor-reformatDlg textarea{
 	height: 15em;
 }
 
-/* postitioning the drop-down menus & arrows
+/* postitioning the drop-down menus & arrows: where they start; opening one puts it
+   under its button (topMenus.ts sets its left and --ugsEditor-arrowX)
 -------------------------------------- */
 .ugsEditor-layoutOptions {
 	left: 50px;
 	&:after,
 	&:before {
-		left:22%;
+		left: var(--ugsEditor-arrowX, 22%);
 	}
 }
 
@@ -229,36 +230,6 @@ html .ugsEditor-reformatDlg textarea{
 }
 .ugsEditor-helpOptions {
 	left: 320px;
-}
-
-.hasSongbookLink {
-	.ugsEditor-layoutOptions:after,
-	.ugsEditor-layoutOptions:before {
-		left: 72%;
-	}
-
-	.ugsEditor-tuningOptions {
-		left: 250px;
-	}
-
-	// OTHER
-	.ugsEditor-otherOptions {
-		left: 300px;
-		&:after,
-		&:before {
-			left: 70%;
-		}
-	}
-
-	// HELP
-	.ugsEditor-helpOptions {
-		left: 340px;
-		&:after,
-		&:before {
-			left: 80%;
-		}
-	}
-
 }
 
 
